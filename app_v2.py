@@ -5,10 +5,13 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import streamlit as st
 import numpy as np
-import seaborn as sns
 
-from ydata_profiling import ProfileReport
-from streamlit_pandas_profiling import st_profile_report
+try:
+    from ydata_profiling import ProfileReport
+    from streamlit_pandas_profiling import st_profile_report
+    PROFILING_AVAILABLE = True
+except ModuleNotFoundError:
+    PROFILING_AVAILABLE = False
 
 st.set_page_config(
     page_title="Diabetes Dataset Dashboard 🩺",
@@ -106,10 +109,13 @@ elif page == "Visualization 📊":
 
 elif page == "Automated Report 📑":
     st.subheader("03 Automated Report")
-    if st.button("Generate Report"):
-        with st.spinner("Generating report..."):
-            profile = ProfileReport(df,title="Diabetes Dataset Report",explorative=True,minimal=True)
-            st_profile_report(profile)
+    if not PROFILING_AVAILABLE:
+        st.warning("The automated report requires `ydata-profiling` and `streamlit-pandas-profiling`. Install them with: `pip install ydata-profiling streamlit-pandas-profiling`")
+    else:
+        if st.button("Generate Report"):
+            with st.spinner("Generating report..."):
+                profile = ProfileReport(df, title="Diabetes Dataset Report", explorative=True, minimal=True)
+                st_profile_report(profile)
 
-        export = profile.to_html()
-        st.download_button(label="📥 Download full Report",data=export,file_name="diabetes_dataset_report.html",mime='text/html')
+            export = profile.to_html()
+            st.download_button(label="📥 Download full Report", data=export, file_name="diabetes_dataset_report.html", mime="text/html")
